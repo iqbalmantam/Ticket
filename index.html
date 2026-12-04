@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse Truck Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#edf1f8;--sf:#fff;--ink:#0f1e4a;--mu:#475569;--ln:#cbd5e6;--nav:#0b1b4d;
+--s1:#1d4ed8;--s2:#15803d;--s3:#c2410c;--s4:#0f766e;--s5:#6d28d9;--ok:#15803d;--bad:#b91c1c;
+--f:'Fira Sans',system-ui,'Segoe UI',sans-serif;--m:'Fira Code',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:12px}
+body{margin:0;font:15px/1.5 var(--f);background:var(--bg);color:var(--ink);display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+/* sidebar */
+aside{background:var(--nav);color:#dbe5ff;padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{padding:4px 8px 16px;border-bottom:1px solid #ffffff26;margin-bottom:8px}
+.brand b{display:block;font-size:19px;color:#fff;line-height:1.2}.brand span{font-size:13px;color:#9fb3e8}
+aside nav{display:flex;flex-direction:column;gap:4px}
+.nv{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:8px 12px;border:0;border-radius:10px;background:none;color:#dbe5ff;cursor:pointer;font:inherit;transition:background .15s}
+.nv:hover{background:#ffffff18}.nv[aria-current=page]{background:#fff;color:var(--ink)}
+.nv b{display:block;font-weight:600;line-height:1.2}.nv small{font-size:12px;color:inherit;opacity:.75}
+.src{margin-top:auto;padding:10px;border-radius:10px;background:#ffffff12;font-size:13px;color:#c5d3f5}
+.src button{margin-top:8px;width:100%}
+/* content */
+main{padding:20px 24px 32px;min-width:0}
+.rail{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-bottom:20px}
+.st{position:relative;background:var(--sf);border:1px solid var(--ln);padding:12px 14px 12px 16px;border-left-width:1px;opacity:.62;transition:opacity .2s,transform .2s}
+.st:first-child{border-radius:14px 0 0 14px}.st:last-child{border-radius:0 14px 14px 0}
+.st+.st{border-left:0}.st.on{opacity:1}
+.st::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--k)}
+.st:first-child::before{border-radius:14px 0 0 0}.st:last-child::before{border-radius:0 14px 0 0}
+.st .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--k);color:#fff;font:600 13px var(--f)}
+.st h3{display:inline;margin:0 0 0 8px;font-size:15px;font-weight:600}
+.st .q{font:600 34px/1.1 var(--m);color:var(--k);margin:8px 0 2px;display:block}
+.st p{margin:0;font-size:13px;color:var(--mu)}.st p span{color:var(--ink);font-weight:500}
+.boot .st{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}.boot .st:nth-child(2){animation-delay:.07s}.boot .st:nth-child(3){animation-delay:.14s}.boot .st:nth-child(4){animation-delay:.21s}.boot .st:nth-child(5){animation-delay:.28s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+h2{font-size:22px;margin:0 0 2px;line-height:1.25}.lead{margin:0 0 16px;color:var(--mu);max-width:70ch}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px}.panel h3{margin:0 0 4px;font-size:16px}.panel .lead{margin-bottom:12px;font-size:14px}
+.g2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}.stack{display:grid;gap:16px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+label.f{display:grid;gap:4px;font-size:13px;font-weight:500;color:var(--mu)}
+input,select{font:inherit;color:var(--ink);min-height:42px;padding:8px 12px;border:1.5px solid var(--ln);border-radius:8px;background:#fff}
+input:hover,select:hover{border-color:#94a3c4}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.fg .w{grid-column:1/-1}
+button{font:600 14px var(--f);display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:40px;padding:6px 14px;border-radius:8px;border:1.5px solid var(--ln);background:#fff;color:var(--ink);cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:#eef3ff}button:active{transform:scale(.97)}
+button.p{background:var(--s1);border-color:var(--s1);color:#fff}button.p:hover{background:#1e40af}
+button.g{background:var(--s2);border-color:var(--s2);color:#fff}button.o{background:var(--s3);border-color:var(--s3);color:#fff}button.v{background:var(--s5);border-color:var(--s5);color:#fff}
+button.g:hover,button.o:hover,button.v:hover{filter:brightness(.92)}
+.src button{background:#ffffff1f;border-color:#ffffff40;color:#fff}.src button:hover{background:#ffffff33}
+.sc{display:flex;gap:10px}.sc label{flex:1;position:relative}.sc .ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--s1);width:24px;height:24px}
+.scan{width:100%;min-height:56px;font:500 18px var(--m);padding-left:48px;border:2px solid var(--s1);border-radius:10px}
+.res{margin-top:10px;padding:10px 14px;border-radius:8px;border-left:5px solid var(--ok);background:#ecfdf3;color:#14532d;font-weight:500}.res.bad{border-color:var(--bad);background:#fef2f2;color:#7f1d1d}
+.tw{overflow:auto;max-height:520px;border:1px solid var(--ln);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 12px;border-bottom:1px solid #e3e9f4;text-align:left;vertical-align:middle}
+th{font-size:13px;font-weight:600;color:var(--mu);background:#f5f8fd;position:sticky;top:0;z-index:1}tbody tr:hover{background:#f7faff}tr:last-child td{border-bottom:0}
+.id,.mono{font-family:var(--m);font-size:13px;font-weight:500}.mu{color:var(--mu);font-size:13px}
+.plate{font:600 14px var(--m);background:#fff7d6;border:1.5px solid #1f2937;border-radius:5px;padding:1px 7px;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:5px;font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+.t0{background:var(--s2)}.t1{background:var(--s3)}.t2{background:var(--s4)}.t3{background:var(--s5)}
+.q-i{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e3e9f4}.q-i:last-child{border:0}
+.late{color:var(--bad);font-weight:600}.res{display:flex;gap:10px;align-items:center;justify-content:space-between}.res button{min-height:34px;background:#fff}.mr{display:none}.empty{padding:22px 12px;text-align:center;color:var(--mu)}.empty b{display:block;color:var(--ink);margin-bottom:2px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;display:none;z-index:20;max-width:90vw}
+.modal{position:fixed;inset:0;background:#0b1b4dcc;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+.modal.open{display:flex}.modal.open>*{animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+/* thermal ticket */
+#tk{width:330px;max-width:100%;background:#fff;color:#111;padding:26px 22px 22px;text-align:center;
+-webkit-mask:radial-gradient(circle 7px at 7px 0,#0000 98%,#000) -7px 0/14px 51% repeat-x,radial-gradient(circle 7px at 7px 100%,#0000 98%,#000) -7px 100%/14px 51% repeat-x;mask:radial-gradient(circle 7px at 7px 0,#0000 98%,#000) -7px 0/14px 51% repeat-x,radial-gradient(circle 7px at 7px 100%,#0000 98%,#000) -7px 100%/14px 51% repeat-x}
+#tk .co{font-size:12px;color:#444;font-weight:600}#tk .big{font:700 36px/1.2 var(--m);margin:6px 0 10px}
+#tk svg.bc{width:100%;height:84px;display:block}#tk .code{font:500 13px var(--m);letter-spacing:4px;margin:4px 0 12px}
+#tk .ln{border-top:2px dashed #999;margin:12px -4px}#tk .pl{font:700 22px var(--m)}#tk .x{font-size:13px;color:#333}
+#tk .btns{margin-top:14px;display:flex;gap:8px;justify-content:center}
+video{width:380px;max-width:90vw;border-radius:12px;display:block}
+@media(max-width:980px){.mr{display:inline-flex;margin-bottom:10px}
+ body{grid-template-columns:1fr;padding-bottom:70px}
+ aside{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:6px;z-index:8;border-top:1px solid #ffffff30}.brand,.src,.nv small{display:none}
+ aside nav{flex-direction:row;width:100%}.nv{flex:1;flex-direction:column;gap:2px;min-height:56px;justify-content:center;text-align:center;font-size:12px;padding:6px 2px}
+ main{padding:14px 12px}.g2{grid-template-columns:1fr}.rail{grid-template-columns:repeat(2,1fr);gap:8px}
+ .st,.st:first-child,.st:last-child{border-radius:12px;border:1px solid var(--ln)}.st::before,.st:first-child::before,.st:last-child::before{border-radius:12px 12px 0 0}
+ button,input,select{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{body{display:block;background:#fff}aside,main,#toast{display:none}.modal{position:static;background:none;display:block}#tk .btns{display:none}}
+</style></head><body class="boot">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M11 8v8M15 8v8"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M1 6h13v10H1zM14 9h5l3 3v4h-8z"/><circle cx="5.5" cy="18.5" r="2"/><circle cx="18.5" cy="18.5" r="2"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+</defs></svg>
+<aside><div class="brand"><b>Truck Flow</b><span>CJ Logistics Service Indonesia</span></div><nav id="nav" aria-label="Peran"></nav>
+<div class="src" role="status"><span id="src">Memuat data…</span><br><b id="syn" style="color:#fff"></b><button onclick="loadData()"><svg class="ic"><use href="#i-refresh"/></svg>Muat ulang</button><button id="snd" onclick="setSnd(!S.snd)"></button></div></aside>
+<main><button class="mr" onclick="loadData()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Muat ulang data</button><section class="rail" id="steps" aria-label="Status alur hari ini"></section><div id="view"></div></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="modal" id="mdl" role="dialog" aria-modal="true" aria-label="Ticket" onclick="if(event.target===this)closeM()"><div id="tk"></div></div>
+<div class="modal" id="cam" role="dialog" aria-modal="true" aria-label="Scan kamera" onclick="if(event.target===this)stopCam()"><div style="background:#fff;padding:14px;border-radius:14px"><video id="vid" playsinline muted></video><p class="mu" style="margin:8px 0">Arahkan kamera ke barcode ticket.</p><button onclick="stopCam()">Batal</button></div></div>
+<script type="text/plain" id="gscode">// Truck Flow - penyimpanan ticket bersama (Google Apps Script)
+const SHEET_ID='1sbUBbtZxS1wZRC0Mlzp_zJBVNjrykNY6FqW1kbBC7ls';
+const KUNCI='ganti-kunci-ini'; // ganti, lalu isi kunci yang sama di aplikasi
+const TAB='Truck_Tickets';
+const ST=['Waiting Bongkar','Sedang Bongkar','Selesai Bongkar','Truck Keluar'];
+const H=['id','planId','nopol','klien','aktivitas','doc','tipe','kontainer','dock','status','dibuat','start','finish','out','durasi_menit','manual','st','tCreate','tStart','tFinish','tOut','u','driver','hp','vendor','antrean','trcmId'];
+function sheet_(){const ss=SpreadsheetApp.openById(SHEET_ID);let s=ss.getSheetByName(TAB);if(!s){s=ss.insertSheet(TAB);s.appendRow(H);s.setFrozenRows(1);s.getRange('X:X').setNumberFormat('@')}else if(s.getLastColumn()<H.length)s.getRange(1,1,1,H.length).setValues([H]);return s}
+function f_(ms){return ms?Utilities.formatDate(new Date(ms),'Asia/Jakarta','dd/MM/yyyy HH:mm'):''}
+function toRow_(t){return [t.id,t.planId||'',t.nopol||'',t.klien||'',t.akt||'',t.doc||'',t.tipe||'',t.kont||'',t.dock||'',ST[t.st],f_(t.tCreate),f_(t.tStart),f_(t.tFinish),f_(t.tOut),t.tStart&&t.tFinish?Math.round((t.tFinish-t.tStart)/60000):'',t.manual?'ya':'',t.st,t.tCreate||0,t.tStart||0,t.tFinish||0,t.tOut||0,t.u||0,t.driver||'',t.hp||'',t.vendor||'',t.antrean||'',t.trcmId||'']}
+function fromRow_(r){return {id:String(r[0]),planId:String(r[1]),nopol:String(r[2]),klien:String(r[3]),akt:String(r[4]),doc:String(r[5]),tipe:String(r[6]),kont:String(r[7]),dock:String(r[8]),manual:r[15]==='ya',st:+r[16],tCreate:+r[17],tStart:+r[18],tFinish:+r[19],tOut:+r[20],u:+r[21],driver:String(r[22]),hp:String(r[23]),vendor:String(r[24]),antrean:String(r[25]),trcmId:String(r[26])}}
+function out_(o,cb){const j=JSON.stringify(o);return ContentService.createTextOutput(cb?cb+'('+j+')':j).setMimeType(cb?ContentService.MimeType.JAVASCRIPT:ContentService.MimeType.JSON)}
+function doGet(e){
+  const p=e.parameter,cb=/^\w+$/.test(p.callback||'')?p.callback:'';
+  if(p.key!==KUNCI)return out_({ok:false,err:'kunci salah'},cb);
+  const lock=LockService.getScriptLock();lock.waitLock(20000);
+  try{
+    const s=sheet_(),n=s.getLastRow(),rows=n>1?s.getRange(2,1,n-1,H.length).getValues():[];
+    if(p.action==='ping')return out_({ok:true},cb);
+    if(p.action==='list'){const since=+p.since||0;return out_({ok:true,tickets:rows.map(fromRow_).filter(t=>t.u>since)},cb)}
+    const t=JSON.parse(p.data||'{}');
+    if(p.action==='create'){
+      let m=0;rows.forEach(r=>{const x=/^T(\d+)$/.exec(r[0]);if(x)m=Math.max(m,+x[1])});
+      t.id='T'+String(m+1).padStart(5,'0');t.u=t.u||Date.now();s.appendRow(toRow_(t));return out_({ok:true,ticket:t},cb)}
+    if(p.action==='upsert'){
+      const i=rows.findIndex(r=>String(r[0])===t.id);
+      if(i<0){s.appendRow(toRow_(t));return out_({ok:true,ticket:t},cb)}
+      const old=fromRow_(rows[i]);if(old.tCreate!==t.tCreate)return out_({ok:false,err:'conflict'},cb);
+      if(t.u>=old.u){s.getRange(i+2,1,1,H.length).setValues([toRow_(t)]);return out_({ok:true,ticket:t},cb)}
+      return out_({ok:true,ticket:old},cb)}
+    return out_({ok:false,err:'aksi tidak dikenal'},cb);
+  }finally{lock.releaseLock()}
+}
+</script>
+<script>
+const SHEET='1sbUBbtZxS1wZRC0Mlzp_zJBVNjrykNY6FqW1kbBC7ls';
+const ST=['Waiting Bongkar','Sedang Bongkar','Selesai Bongkar','Truck Keluar'];
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ic=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const pad=n=>String(n).padStart(2,'0'),isoD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hm=t=>t?new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':'):'-';
+const S={plans:[],pp:[],trcm:[],tr:[],trm:new Map(),tickets:[],tab:'admin',date:isoD(new Date()),q:'',last:null,undo:null,sf:'',snd:true};let TM=new Map();
+try{S.snd=localStorage.getItem('tf_snd')!=='0'}catch(e){}
+function setSnd(v){S.snd=v;try{localStorage.setItem('tf_snd',v?'1':'0')}catch(e){}$('#snd').textContent='Suara scan: '+(v?'nyala':'mati')}
+function beep(ok){if(!S.snd)return;try{const a=beep.c||(beep.c=new AudioContext()),o=a.createOscillator(),g=a.createGain();o.frequency.value=ok?880:220;g.gain.value=.08;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+(ok?.12:.35))}catch(e){}}
+try{S.tickets=JSON.parse(localStorage.getItem('tf_tickets')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('tf_tickets',JSON.stringify(S.tickets))}catch(e){toast('Ticket gagal disimpan di browser (penyimpanan penuh atau diblokir). Export backup sekarang.',1)}if(typeof CFG!=='undefined'&&CFG)setTimeout(syncNow,50);if(typeof updSyn==='function')updSyn()};
+const typing=()=>document.activeElement&&document.activeElement.matches('#view input:not(#scanin),#view select,#view textarea');
+window.addEventListener('storage',e=>{if(e.key==='tf_tickets'){try{S.tickets=JSON.parse(e.newValue||'[]')}catch(_){}if(!typing())render()}});
+function toast(m,bad){S.last={m,bad};beep(!bad);const t=$('#toast');t.textContent=m;t.style.display='block';t.style.background=bad?'#991b1b':'#0f1e4a';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3200)}
+/* Code128-B */
+const P="212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232 2331112".split(' ');
+function barcode(txt){const v=[104];[...txt].forEach(c=>v.push(c.charCodeAt(0)-32));let sum=104;for(let i=1;i<v.length;i++)sum+=i*v[i];v.push(sum%103,106);
+ let x=10,r='';v.forEach(k=>{[...P[k]].forEach((w,i)=>{w=+w;if(i%2==0)r+=`<rect x="${x}" y="0" width="${w}" height="60" fill="#000"/>`;x+=w})});
+ return `<svg class="bc" role="img" aria-label="Barcode ${txt}" viewBox="0 0 ${x+10} 60" preserveAspectRatio="none">${r}</svg>`}
+/* Data Google Sheet (JSONP) */
+const norm=s=>String(s??'').replace(/\s+/g,' ').trim().toLowerCase();
+function gv(name){return new Promise((res,rej)=>{const cb='gv'+Math.random().toString(36).slice(2),sc=document.createElement('script');
+ const to=setTimeout(()=>{sc.remove();rej(new Error('timeout'))},20000);
+ window[cb]=r=>{clearTimeout(to);delete window[cb];sc.remove();res(r)};
+ sc.onerror=()=>{clearTimeout(to);rej(new Error('gagal'))};
+ sc.src=`https://docs.google.com/spreadsheets/d/${SHEET}/gviz/tq?tqx=responseHandler:${cb}&headers=1&sheet=${encodeURIComponent(name)}`;document.head.appendChild(sc)})}
+function cell(c){if(!c)return'';if(typeof c.v==='string'&&c.v.startsWith('Date(')){const a=c.v.slice(5,-1).split(',').map(Number);return isoD(new Date(a[0],a[1],a[2]))}return c.f??c.v??''}
+function toObjs(r){if(r.status==='error')throw new Error('akses');const t=r.table;let rows=t.rows.map(x=>t.cols.map((_,i)=>cell(x.c&&x.c[i])));
+ let h=t.cols.map(c=>norm(c.label));if(h.filter(Boolean).length<3){h=rows.shift().map(norm)}
+ return rows.map(a=>{const o={};h.forEach((k,i)=>{if(k&&!(k in o))o[k]=a[i]});return o}).filter(o=>Object.values(o).some(v=>v!==''))}
+const g=(o,...k)=>{for(const x of k)if(o[x]!==undefined&&o[x]!=='')return o[x];return''};
+async function loadData(quiet){if(!quiet)$('#src').textContent='Memuat data…';let m=[];
+ try{S.plans=toObjs(await gv('Admin_Plan'));S.pp=S.plans.map(o=>{const p=pl(o);p.np=npn(g(o,'nopol actual')||p.nopol);p._s=norm(Object.values(p).join(' '));return p});m.push('Admin_Plan: '+S.plans.length+' baris')}catch(e){m.push('Admin_Plan gagal dimuat. Buka akses sheet untuk "siapa saja dengan link" lalu muat ulang.');toast('Admin_Plan gagal dimuat',1)}
+ try{S.trcm=toObjs(await gv('TRCM_Data'));S.tr=S.trcm.map(trc).filter(r=>r.np);S.trm=new Map(S.tr.map(r=>[r.id,r]));m.push('TRCM_Data: '+S.trcm.length+' baris')}catch(e){m.push('TRCM_Data gagal dimuat')}
+ m.push('Diperbarui '+hm(Date.now()));$('#src').innerHTML=m.join('<br>');if(!quiet||!typing())render()}
+setInterval(()=>loadData(true),300000);
+const npn=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const trc=o=>{const n=g(o,'no polisi','nopol'),m=/(in|out)bound/i.exec(g(o,'tujuan')||g(o,'catatan'));return{id:g(o,'id'),q:g(o,'no antrean'),tgl:g(o,'tanggal'),masuk:g(o,'jam masuk'),nopol:n,np:npn(n),vendor:g(o,'vendor ekspedisi'),driver:g(o,'nama driver'),hp:g(o,'no hp driver'),tipe:g(o,'jenis truk'),klien:g(o,'client / owner'),doc:g(o,'no do / sj'),st:g(o,'status trcm'),mobil:g(o,'status mobil'),akt:m?(m[1].toLowerCase()==='in'?'Inbound':'Outbound'):''}};
+const trf=r=>({driver:r.driver,hp:r.hp,vendor:r.vendor,antrean:r.q,trcmId:r.id});
+let GM=new Map();const onGate=r=>/belum/i.test(r.mobil);
+const trOf=p=>{const r=p.trcmId&&S.trm.get(p.trcmId);return r&&onGate(r)?r:GM.get(p.np)};
+const pl=o=>({id:g(o,'id'),akt:g(o,'aktivitas'),klien:g(o,'klien'),info:g(o,'informasi'),doc:g(o,'doc number'),origin:g(o,'origin'),
+ nopol:g(o,'nopol planned','nopol actual','nopol'),tipe:g(o,'tipe truk'),kont:g(o,'no kontainer'),win:g(o,'windows time'),pic:g(o,'pic name'),dock:g(o,'penempatan dock'),
+ date:g(o,'eta/etd','tanggal'),trcmId:g(o,'trcm id')});
+const planOf=id=>TM.get(String(id));
+/* Ticket */
+function newId(){const m=S.tickets.reduce((a,t)=>Math.max(a,/^T\d+$/.test(t.id)?+t.id.slice(1):0),0);return'T'+String(m+1).padStart(5,'0')}
+async function mk(p){const nn=(p.nopol||'').toUpperCase(),dup=nn&&S.tickets.find(x=>x.st<3&&x.nopol===nn);if(dup&&!confirm('Nopol '+nn+' masih punya ticket aktif #'+dup.id+' ('+ST[dup.st]+'). Tetap buat ticket baru?'))return;
+ const t={id:'',planId:p.id||'',akt:p.akt,klien:p.klien,doc:p.doc,nopol:nn,tipe:p.tipe||'',kont:p.kont||'',dock:p.dock||'',driver:p.driver||'',hp:p.hp||'',vendor:p.vendor||'',antrean:p.antrean||'',trcmId:p.trcmId||'',st:0,tCreate:Date.now(),tStart:0,tFinish:0,tOut:0,manual:!p.id,u:Date.now(),d:0};
+ if(CFG){toast('Membuat ticket di server…');try{const r=await api('create',{data:wire(t)});Object.assign(t,r.ticket);toast('Ticket #'+t.id+' dibuat')}catch(e){t.id=lid();t.d=1;toast('Server tidak terjangkau. Ticket dibuat lokal #'+t.id+' dan dikirim saat tersambung.',1)}}
+ else{t.id=newId();t.d=1;toast('Ticket #'+t.id+' dibuat')}
+ S.tickets.push(t);save();showTk(t.id);render();return t}
+function showTk(id){const t=S.tickets.find(x=>x.id==id);if(!t)return;$('#tk').innerHTML=`<div class="co">CJ Logistics Service Indonesia</div><div class="big">#${t.id}</div>${barcode(t.id)}<div class="code">${t.id}</div><div class="ln"></div>
+ <div class="pl">${esc(t.nopol||'-')}</div><div>${esc(t.klien)}</div><div class="x">${esc(t.akt)}${t.doc?', '+esc(t.doc):''}</div>${t.driver||t.antrean?`<div class="x">${t.antrean?'Antrean '+esc(t.antrean)+', ':''}${esc(t.driver)}${t.vendor?' / '+esc(t.vendor):''}</div>`:''}${t.manual?'<div class="x"><b>Truk di luar plan</b></div>':''}<div class="x">${new Date(t.tCreate).toLocaleString('id-ID')}</div>
+ <div class="btns"><button class="p" onclick="print()">${ic('print')}Cetak</button><button onclick="closeM()">Tutup</button></div>`;$('#mdl').classList.add('open');$('#tk .btns button:last-child').focus()}
+const closeM=()=>$('#mdl').classList.remove('open');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();stopCam()}});
+function find(code){code=String(code).trim().toUpperCase().replace('#','');return S.tickets.find(t=>t.id===code)}
+function act(t,role){const n=Date.now(),pv={st:t.st,tStart:t.tStart,tFinish:t.tFinish,tOut:t.tOut};
+ if(role==='checker'){if(t.st===0){t.st=1;t.tStart=n;toast(`Mulai bongkar #${t.id}, ${t.nopol}`)}else if(t.st===1){t.st=2;t.tFinish=n;toast(`Selesai bongkar #${t.id}, ${t.nopol}`)}else toast(t.st===2?`#${t.id} sudah selesai. Security yang melakukan Truck Out.`:`#${t.id} sudah keluar`,1)}
+ else{if(t.st===2){t.st=3;t.tOut=n;toast(`Truck keluar #${t.id}, ${t.nopol}`)}else if(t.st===3)toast(`#${t.id} sudah keluar`,1);else toast(`#${t.id} belum selesai bongkar. Truk belum boleh keluar.`,1)}
+ if(t.st!==pv.st){S.undo={id:t.id,pv};t.u=n;t.d=1}save();render()}
+window.undo=()=>{const u=S.undo,t=u&&find(u.id);if(!t)return;Object.assign(t,u.pv,{u:Date.now(),d:1});S.undo=null;toast('Dibatalkan, #'+t.id+' kembali ke '+ST[t.st]);save();render()};
+function scan(code,role){if(!String(code).trim())return;const t=find(code);if(!t){toast('Ticket '+code+' tidak ditemukan. Cek barcode atau buat ticket di Security.',1);render();return}act(t,role)}
+const dur=t=>t.tStart&&t.tFinish?Math.round((t.tFinish-t.tStart)/60000)+' mnt':'-';
+/* Kamera */
+let stream=null,camRole='';
+async function startCam(role){if(!('BarcodeDetector'in window)){toast('Browser ini belum mendukung scan kamera. Pakai scanner USB atau ketik nomor ticket.',1);return}
+ try{camRole=role;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=$('#vid');v.srcObject=stream;await v.play();$('#cam').classList.add('open');
+ const d=new BarcodeDetector({formats:['code_128']});(async function loop(){if(!stream)return;try{const r=await d.detect(v);if(r.length){const c=r[0].rawValue;stopCam();scan(c,camRole);return}}catch(e){}setTimeout(loop,250)})()}catch(e){toast('Kamera tidak bisa dibuka. Izinkan akses kamera di browser.',1)}}
+function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#cam').classList.remove('open')}
+
+/* Sinkron Google Apps Script (JSONP) */
+let CFG=null;try{CFG=JSON.parse(localStorage.getItem('tf_sync')||'null')}catch(e){}
+let syncing=false;S.pull=0;S.net=CFG?'wait':'';S.syncAt=0;
+const lid=()=>'L'+Math.random().toString(36).slice(2,7).toUpperCase();
+const wire=t=>{const r=Object.assign({},t);delete r.d;return JSON.stringify(r)};
+function api(act,o){return new Promise((res,rej)=>{const cb='sy'+Math.random().toString(36).slice(2),sc=document.createElement('script');
+ const to=setTimeout(()=>{sc.remove();delete window[cb];rej(new Error('timeout'))},15000);
+ window[cb]=r=>{clearTimeout(to);delete window[cb];sc.remove();r&&r.ok?res(r):rej(new Error(r&&r.err||'gagal'))};
+ sc.onerror=()=>{clearTimeout(to);delete window[cb];sc.remove();rej(new Error('offline'))};
+ sc.src=CFG.url+(CFG.url.includes('?')?'&':'?')+new URLSearchParams(Object.assign({action:act,key:CFG.key,callback:cb},o)).toString();document.head.appendChild(sc)})}
+function updSyn0(){const n=S.tickets.filter(t=>t.d).length;$('#syn').textContent=!CFG?'Sinkron: belum diatur':S.net==='ok'?'Sinkron: tersambung '+hm(S.syncAt)+(n?', '+n+' menunggu':''):S.net==='err'?'Sinkron: offline'+(n?', '+n+' menunggu':''):'Sinkron: menghubungkan…'}
+function updSyn(){updSyn0();const v=document.getElementById('synv');if(v)v.textContent=$('#syn').textContent}
+async function syncNow(){if(!CFG||syncing)return;syncing=true;let ch=0;
+ try{for(const t of S.tickets.filter(x=>x.d)){try{const r=await api('upsert',{data:wire(t)});t.d=0;if(r.ticket&&r.ticket.u>t.u)Object.assign(t,r.ticket,{d:0})}catch(e){if(e.message==='conflict'){t.id=lid();continue}throw e}}
+  const r=await api('list',{since:Math.max(0,S.pull-120000)});
+  r.tickets.forEach(x=>{const l=S.tickets.find(y=>y.id===x.id);S.pull=Math.max(S.pull,x.u);
+   if(!l){S.tickets.push(x);ch++}else if(l.tCreate!==x.tCreate){l.id=lid();l.d=1;S.tickets.push(x);ch++}else if(x.u>l.u){Object.assign(l,x,{d:0});ch++}else if(l.u>x.u&&!l.d)l.d=1});
+  S.net='ok';S.syncAt=Date.now()}catch(e){S.net='err'}
+ finally{syncing=false;try{localStorage.setItem('tf_tickets',JSON.stringify(S.tickets))}catch(e){}updSyn();if(ch&&!typing())render()}}
+setInterval(()=>{if(!document.hidden)syncNow()},8000);addEventListener('online',syncNow);
+function vSync(){return head('Sinkron Google Sheet','Agar Security dan Checker di perangkat berbeda melihat ticket yang sama. Ticket tersimpan di worksheet Truck_Tickets pada spreadsheet Anda.')+`<div class="g2"><div class="stack"><div class="panel"><h3>Koneksi</h3><p class="lead">Status: <b id="synv">${esc(document.getElementById('syn').textContent)}</b></p>
+ <div class="fg"><label class="f w">URL web app (berakhiran /exec)<input id="sy_url" value="${esc(CFG?CFG.url:'')}" autocomplete="off"></label><label class="f w">Kunci<input id="sy_key" value="${esc(CFG?CFG.key:'')}" autocomplete="off"></label></div>
+ <div class="bar" style="margin:0"><button class="p" onclick="saveSync()">${ic('check')}Simpan dan tes</button>${CFG?`<button onclick="syncNow().then(render)">${ic('refresh')}Sinkron sekarang</button><button onclick="offSync()">${ic('x')}Putuskan</button>`:''}</div></div>
+ <div class="panel"><h3>Cara pasang (sekali saja)</h3><ol style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Buka script.google.com dengan akun yang bisa mengedit spreadsheet ALL OPS, lalu pilih Proyek baru.</li><li>Hapus isi Code.gs, tempel kode di sebelah, dan ganti nilai KUNCI.</li><li>Pilih Deploy, Deployment baru, jenis Aplikasi web. Isi Jalankan sebagai: Saya, dan Siapa yang punya akses: Siapa saja. Klik Deploy dan setujui izin akses.</li><li>Salin URL web app, tempel di form ini bersama KUNCI yang sama, lalu Simpan dan tes.</li></ol></div></div>
+ <div class="panel"><h3>Kode Apps Script</h3><p class="lead">Satu-satunya yang perlu ditempel.</p><textarea id="gs" readonly style="width:100%;height:300px;font:12px/1.4 var(--m);border:1.5px solid var(--ln);border-radius:8px;padding:8px">${esc(document.getElementById('gscode').textContent)}</textarea><div style="margin-top:8px"><button onclick="$('#gs').select();document.execCommand('copy');toast('Kode disalin')">${ic('dl')}Salin kode</button></div></div></div>`}
+window.saveSync=()=>{const url=$('#sy_url').value.trim(),key=$('#sy_key').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)){toast('URL harus berakhiran /exec dan diawali https://script.google.com',1);return}
+ if(!key||key==='ganti-kunci-ini'){toast('Isi kunci, dan jangan pakai kunci bawaan',1);return}
+ CFG={url,key};toast('Menguji koneksi…');api('ping',{}).then(()=>{try{localStorage.setItem('tf_sync',JSON.stringify(CFG))}catch(e){}S.tickets.forEach(t=>{t.u=t.u||t.tCreate;t.d=1});S.pull=0;S.net='wait';toast('Tersambung. Ticket lokal dikirim ke Google Sheet.');syncNow().then(render)}).catch(e=>{CFG=null;try{CFG=JSON.parse(localStorage.getItem('tf_sync')||'null')}catch(_){}toast(e.message==='kunci salah'?'Kunci salah. Samakan dengan KUNCI di Apps Script.':'Gagal terhubung. Cek URL, deployment "Siapa saja", dan koneksi internet.',1)})};
+window.offSync=()=>{CFG=null;S.net='';try{localStorage.removeItem('tf_sync')}catch(e){}updSyn();render()};
+/* Render */
+const TABS=[['admin','Admin','Appointment (langkah 1)','cal',[0]],['security','Security','Buat ticket, Truck Out (2, 5)','shield',[1,4]],['checker','Checker','Start, Finish Loading (3, 4)','scan',[2,3]],['tiket','Semua ticket','Riwayat dan barcode','list',[]],['sync','Sinkron','Ticket bersama via Google Sheet','refresh',[]]];
+const plansToday=()=>S.pp.filter(p=>p.id&&p.date===S.date);
+function render(){
+ TM=new Map(S.tickets.filter(t=>t.planId).map(t=>[String(t.planId),t]));GM=new Map();S.tr.forEach(r=>{if(r.tgl===S.date&&onGate(r))GM.set(r.np,r)});
+ const tp=plansToday(),c=i=>S.tickets.filter(t=>t.st===i&&isoD(new Date(t.tCreate))===S.date).length;
+ const cur=TABS.find(t=>t[0]===S.tab)[4];
+ const K=[['--s1','Appointment','Total plan hari ini',tp.length],['--s2','Create Ticket','Waiting Bongkar',c(0)],['--s3','Start Loading','Sedang Bongkar',c(1)],['--s4','Finish Loading','Selesai Bongkar',c(2)],['--s5','Truck Out','Truck Keluar',c(3)]];
+ $('#steps').innerHTML=K.map((k,i)=>`<div class="st ${cur.includes(i)?'on':''}" style="--k:var(${k[0]})"><span class="n">${i+1}</span><h3>${k[1]}</h3><span class="q">${k[3]}</span><p>Status: <span>${k[2]}</span></p></div>`).join('');
+ $('#nav').innerHTML=TABS.map(t=>`<button class="nv" ${S.tab===t[0]?'aria-current="page"':''} onclick="S.tab='${t[0]}';render()">${ic(t[3])}<span><b>${t[1]}</b><small>${t[2]}</small></span></button>`).join('');
+ $('#view').innerHTML=({admin:vAdmin,security:vSec,checker:vChk,tiket:vAll,sync:vSync})[S.tab](tp);
+ const f=$('#scanin');if(f&&matchMedia('(pointer:fine)').matches&&!document.activeElement.matches('input,select'))f.focus();
+ setTimeout(()=>document.body.classList.remove('boot'),900)}
+const tag=t=>`<span class="tag t${t.st}">${ST[t.st]}</span>`;
+const empty=(a,b)=>`<div class="empty"><b>${a}</b>${b}</div>`;
+const dateBar=()=>`<div class="bar"><label class="f">Tanggal ETA/ETD<input type="date" value="${S.date}" onchange="S.date=this.value;render()"></label><label class="f" style="flex:1;min-width:220px">Cari<input type="search" id="q" placeholder="Nopol, klien, atau nomor dokumen" value="${esc(S.q)}" oninput="S.q=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{render();const e=$('#q');e.focus();e.setSelectionRange(99,99)},250)"></label></div>`;
+const flt=p=>!S.q||p._s.includes(norm(S.q));
+const lastRes=()=>S.last?`<div class="res ${S.last.bad?'bad':''}" role="status"><span>${esc(S.last.m)}</span>${!S.last.bad&&S.undo?'<button onclick="undo()">Batalkan</button>':''}</div>`:'';
+const head=(t,l)=>`<h2>${t}</h2><p class="lead">${l}</p>`;
+function vAdmin(tp){const L=tp.filter(flt);return head('Appointment hari ini','Daftar truk terjadwal dari worksheet Admin_Plan. Security memakai daftar ini untuk membuat ticket.')+dateBar()+
+`<div class="tw"><table><thead><tr><th>ID</th><th>Aktivitas</th><th>Klien</th><th>Asal / tujuan</th><th>Dokumen</th><th>Truk</th><th>Nopol</th><th>Window</th><th>Ticket</th></tr></thead><tbody>
+${L.map(p=>{const t=planOf(p.id);return`<tr><td class="id">${esc(p.id)}</td><td>${esc(p.akt)}</td><td>${esc(p.klien)}</td><td>${esc(p.origin)}</td><td class="mono">${esc(p.doc)}</td><td>${esc(p.tipe)}</td><td>${p.nopol?`<span class="plate">${esc(p.nopol)}</span>`:esc(p.kont||'-')}</td><td>${esc(p.win)}</td><td>${t?tag(t)+' <span class="id">#'+t.id+'</span>':'<span class="mu">Belum dibuat</span>'}</td></tr>`}).join('')||`<tr><td colspan="9">${empty('Tidak ada plan di tanggal ini','Ganti tanggal, atau tekan Muat ulang jika Admin baru menambah appointment.')}</td></tr>`}</tbody></table></div>`}
+function vSec(tp){const L=tp.filter(flt).sort((a,b)=>!!trOf(b)-!!trOf(a)),rdy=S.tickets.filter(t=>t.st===2);
+ return head('Security','Buat ticket untuk truk yang datang, dan keluarkan truk yang sudah selesai bongkar.')+dateBar()+`<div class="g2"><div class="stack">
+ ${gateHtml()}<div class="panel"><h3>Buat ticket dari Admin_Plan</h3><p class="lead">Pilih truk yang baru tiba.</p><div class="tw"><table><thead><tr><th>Klien</th><th>Nopol</th><th></th></tr></thead><tbody>
+ ${L.map(p=>{const t=planOf(p.id);return`<tr><td><b>${esc(p.klien)}</b><div class="mu">${esc(p.akt)}, ${esc(p.doc)}</div></td><td>${p.nopol?`<span class="plate">${esc(p.nopol)}</span>`:esc(p.kont||'-')}${trOf(p)?`<div class="mu">Di gate${trOf(p).q?', '+esc(trOf(p).q):''}</div>`:''}</td><td>${t?`<button onclick="showTk('${t.id}')">${ic('ticket')}#${t.id}</button>`:`<button class="g" onclick="fromPlan('${esc(p.id)}')">${ic('ticket')}Buat ticket</button>`}</td></tr>`}).join('')||`<tr><td colspan="3">${empty('Tidak ada plan','Truk tidak ada di list? Buat ticket baru di panel sebelah.')}</td></tr>`}</tbody></table></div></div></div>
+ <div class="stack"><div class="panel"><h3>Truk tidak ada di list</h3><p class="lead">Buat ticket baru. Ketik nopol, data TRCM_Data yang cocok akan muncul.</p>
+ <div class="fg"><label class="f w">Nopol<input id="n_nopol" autocomplete="off" oninput="lookup(this.value)"></label>
+ <label class="f">Klien<input id="n_klien"></label><label class="f">Aktivitas<select id="n_akt"><option>Inbound</option><option>Outbound</option></select></label>
+ <label class="f">Nomor dokumen / DO<input id="n_doc"></label><label class="f">Tipe truk<input id="n_tipe"></label></div>
+ <div id="trhit" class="mu" style="margin-bottom:10px"></div><button class="p" onclick="manual()">${ic('plus')}Buat ticket baru</button></div>
+ <div class="panel"><h3>Truck Out</h3><p class="lead">Scan ticket truk yang akan keluar.</p>
+ <div class="sc"><label><span class="mu" style="display:block;margin-bottom:4px">Scan barcode ticket</span><input id="scanin" class="scan" autocomplete="off" onkeydown="if(event.key==='Enter'){scan(this.value,'sec');this.value=''}">${ic('scan')}</label></div>
+ <div style="margin-top:8px"><button onclick="startCam('sec')">${ic('cam')}Pakai kamera</button></div>${lastRes()}
+ <div style="margin-top:12px">${rdy.map(t=>`<div class="q-i"><span><span class="id">#${t.id}</span> <span class="plate">${esc(t.nopol)}</span><div class="mu">${esc(t.klien)}</div></span><button class="v" onclick="act(find('${t.id}'),'sec')">${ic('truck')}Truck keluar</button></div>`).join('')||empty('Belum ada truk siap keluar','Truk muncul di sini setelah Checker menyelesaikan bongkar.')}</div></div></div></div>`}
+window.fromPlan=id=>{const p=S.pp.find(x=>x.id==id);if(!p)return;const r=trOf(p);mk(r?Object.assign({},p,{nopol:r.nopol||p.nopol},trf(r)):p)};
+window.fromGate=id=>{const r=S.trm.get(id);if(!r)return;const p=S.pp.find(x=>x.id&&x.date===S.date&&x.np===r.np&&!planOf(x.id));
+ mk(p?Object.assign({},p,{nopol:r.nopol},trf(r)):Object.assign({nopol:r.nopol,klien:r.klien,akt:r.akt||'Inbound',doc:r.doc,tipe:r.tipe},trf(r)))};
+const gateHtml=()=>{const act=new Set(S.tickets.filter(t=>t.st<3).map(t=>npn(t.nopol))),tk=new Set(S.tickets.map(t=>t.trcmId).filter(Boolean)),q=norm(S.q);
+ const L=S.tr.filter(r=>r.tgl===S.date&&onGate(r)&&!tk.has(r.id)&&!act.has(r.np)&&(!q||norm(r.nopol+' '+r.klien+' '+r.driver+' '+r.vendor).includes(q)));
+ return `<div class="panel"><h3>Truk di gate (${L.length})</h3><p class="lead">Dari TRCM_Data: truk yang sudah masuk dan belum keluar. Plan dengan nopol yang sama otomatis dipakai.</p><div class="tw"><table><thead><tr><th>Truk</th><th>Klien</th><th></th></tr></thead><tbody>${L.map(r=>`<tr><td><span class="plate">${esc(r.nopol)}</span><div class="mu">${esc(r.q)}, masuk ${esc(r.masuk)}</div></td><td><b>${esc(r.klien)}</b><div class="mu">${esc(r.driver)}, ${esc(r.vendor)}</div></td><td><button class="g" onclick="fromGate('${esc(r.id)}')">${ic('ticket')}Buat ticket</button></td></tr>`).join('')||`<tr><td colspan="3">${empty('Tidak ada truk menunggu','Truk yang check-in di TRCM akan muncul di sini.')}</td></tr>`}</tbody></table></div></div>`};
+window.lookup=v=>{v=npn(v);if(v.length<3){$('#trhit').innerHTML='';return}const seen=new Set(),h=[];
+ for(let i=S.tr.length-1;i>=0&&h.length<5;i--){const r=S.tr[i];if(r.np.includes(v)&&!seen.has(r.np)){seen.add(r.np);h.push(r)}}
+ $('#trhit').innerHTML=h.length?'Pernah masuk gate (pilih untuk mengisi form):<br>'+h.map(r=>`<a href="#" style="color:var(--s1);font-weight:500" onclick="useTr('${esc(r.id)}');return false">${esc(r.nopol)}, ${esc(r.klien)}, ${esc(r.driver)}</a>`).join('<br>'):'Belum pernah tercatat di TRCM_Data.'};
+window.useTr=id=>{const r=S.trm.get(id);if(!r)return;S._tr=r;$('#n_nopol').value=r.nopol;$('#n_klien').value=r.klien;$('#n_doc').value=r.doc;$('#n_tipe').value=r.tipe;if(r.akt)$('#n_akt').value=r.akt};
+window.manual=()=>{const n=$('#n_nopol').value.trim();if(!n){toast('Isi nopol dulu',1);$('#n_nopol').focus();return}mk(Object.assign({nopol:n,klien:$('#n_klien').value,akt:$('#n_akt').value,doc:$('#n_doc').value,tipe:$('#n_tipe').value},S._tr&&S._tr.np===npn(n)?trf(S._tr):{}))};
+const age=t=>Math.round((Date.now()-(t.st?t.tStart:t.tCreate))/60000);
+function vChk(){const L=S.tickets.filter(t=>t.st<2).sort((a,b)=>a.tCreate-b.tCreate);
+ return head('Checker','Scan ticket saat mulai bongkar, lalu scan lagi saat selesai.')+`<div class="g2"><div class="panel"><h3>Scan ticket</h3><p class="lead">Scan pertama = Start Loading. Scan kedua = Finish Loading. Scanner USB bekerja seperti keyboard: pastikan kolom di bawah aktif.</p>
+ <div class="sc"><label><span class="mu" style="display:block;margin-bottom:4px">Scan barcode ticket</span><input id="scanin" class="scan" autocomplete="off" onkeydown="if(event.key==='Enter'){scan(this.value,'checker');this.value=''}">${ic('scan')}</label></div>
+ <div style="margin-top:8px"><button onclick="startCam('checker')">${ic('cam')}Pakai kamera</button></div>${lastRes()}</div>
+ <div class="panel"><h3>Antrian bongkar (${L.length})</h3><p class="lead">Atau tekan tombol jika scanner bermasalah.</p>${L.map(t=>`<div class="q-i"><span><span class="id">#${t.id}</span> <span class="plate">${esc(t.nopol)}</span><div class="mu">${esc(t.klien)}${t.driver?', '+esc(t.driver):''}, ${t.st?'mulai '+hm(t.tStart):'dibuat '+hm(t.tCreate)}</div>${tag(t)} <span class="mu ${age(t)>60?'late':''}">${age(t)} mnt</span></span><button class="${t.st?'g':'o'}" onclick="act(find('${t.id}'),'checker')">${ic(t.st?'check':'play')}${t.st?'Selesai':'Mulai'}</button></div>`).join('')||empty('Tidak ada antrian','Ticket baru dari Security akan muncul di sini.')}</div></div>`}
+function vAll(){const L=S.tickets.slice().reverse().filter(t=>(S.sf===''||t.st==S.sf)&&(!S.q||norm(Object.values(t).join(' ')).includes(norm(S.q)))),dn=S.tickets.filter(t=>t.tStart&&t.tFinish),av=dn.length?Math.round(dn.reduce((a,t)=>a+(t.tFinish-t.tStart),0)/dn.length/60000):0;
+ return head('Semua ticket',`Riwayat ticket di komputer ini. Total ${S.tickets.length} ticket, ${dn.length} selesai bongkar${dn.length?', rata-rata '+av+' menit':''}.`)+`<div class="bar"><label class="f">Status<select onchange="S.sf=this.value;render()"><option value="">Semua</option>${ST.map((x,i)=>`<option value="${i}" ${S.sf!==''&&S.sf==i?'selected':''}>${x}</option>`).join('')}</select></label><label class="f" style="flex:1;min-width:220px">Cari<input type="search" id="q" placeholder="Nomor ticket, nopol, atau klien" value="${esc(S.q)}" oninput="S.q=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{render();const e=$('#q');e.focus();e.setSelectionRange(99,99)},250)"></label><button onclick="exportCsv()">${ic('dl')}Export CSV</button><button onclick="backup()">${ic('dl')}Backup JSON</button><label class="mu" style="cursor:pointer"><span role="button" tabindex="0" style="display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1.5px solid var(--ln);border-radius:8px;background:#fff;color:var(--ink);font-weight:600" onkeydown="if(event.key==='Enter')this.nextSibling.click()">Impor backup</span><input type="file" accept=".json" hidden onchange="impor(this.files[0]);this.value=''"></label><button onclick="if(confirm(CFG?'Hapus ticket di browser ini? Data di Google Sheet tetap ada dan akan dimuat lagi.':'Hapus semua ticket di browser ini?')){S.tickets=[];S.pull=0;save();render()}">${ic('x')}Hapus semua</button></div>
+ <div class="tw"><table><thead><tr><th>Ticket</th><th>Nopol</th><th>Klien</th><th>Aktivitas</th><th>Status</th><th>Dibuat</th><th>Start</th><th>Finish</th><th>Out</th><th>Durasi</th><th></th></tr></thead><tbody>
+ ${L.map(t=>`<tr><td class="id">#${t.id}${t.manual?'<div class="mu">di luar plan</div>':''}</td><td><span class="plate">${esc(t.nopol)}</span></td><td>${esc(t.klien)}</td><td>${esc(t.akt)}</td><td>${tag(t)}</td><td class="mono">${hm(t.tCreate)}</td><td class="mono">${hm(t.tStart)}</td><td class="mono">${hm(t.tFinish)}</td><td class="mono">${hm(t.tOut)}</td><td class="mono">${dur(t)}</td><td><button onclick="showTk('${t.id}')">${ic('ticket')}Barcode</button></td></tr>`).join('')||`<tr><td colspan="11">${empty('Belum ada ticket','Buat ticket pertama di menu Security.')}</td></tr>`}</tbody></table></div>`}
+window.backup=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S.tickets)],{type:'application/json'}));a.download='backup_ticket_'+S.date+'.json';a.click()};
+window.impor=f=>{if(!f)return;f.text().then(x=>{let a;try{a=JSON.parse(x)}catch(e){toast('File backup tidak valid',1);return}if(!Array.isArray(a)){toast('File backup tidak valid',1);return}let n=0,u=0;a.forEach(t=>{if(!t||typeof t.id!=='string'||!(t.st>=0&&t.st<=3))return;const x=S.tickets.find(y=>y.id===t.id&&y.tCreate===t.tCreate);if(x){if(t.st>x.st){Object.assign(x,t,{u:Date.now(),d:1});u++}}else{if(S.tickets.some(y=>y.id===t.id))t.id=lid();t.u=Date.now();t.d=1;S.tickets.push(t);n++}});save();toast('Impor selesai: '+n+' ticket baru, '+u+' diperbarui');render()})};
+window.exportCsv=()=>{const h=['id','planId','nopol','klien','akt','doc','status','tCreate','tStart','tFinish','tOut'],f=x=>x?new Date(x).toLocaleString('id-ID'):'';
+ const r=[h.join(',')].concat(S.tickets.map(t=>[t.id,t.planId,t.nopol,t.klien,t.akt,t.doc,ST[t.st],f(t.tCreate),f(t.tStart),f(t.tFinish),f(t.tOut)].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+r.join('\n')],{type:'text/csv'}));a.download='tickets_'+S.date+'.csv';a.click()};
+setSnd(S.snd);render();updSyn();loadData();if(CFG)syncNow();
+</script></body></html>
