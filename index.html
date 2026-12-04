@@ -101,7 +101,7 @@ video{width:380px;max-width:90vw;border-radius:12px;display:block}
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
 </defs></svg>
 <aside><div class="brand"><b>Truck Flow</b><span>CJ Logistics Service Indonesia</span></div><nav id="nav" aria-label="Peran"></nav>
-<div class="src" role="status"><span id="src">Memuat data…</span><br><b id="syn" style="color:#fff"></b><button onclick="loadData()"><svg class="ic"><use href="#i-refresh"/></svg>Muat ulang</button><button id="snd" onclick="setSnd(!S.snd)"></button></div></aside>
+<div class="src" role="status"><span id="src">Memuat data…</span><br><b id="syn" style="color:#fff;cursor:pointer" title="Pengaturan sinkron" role="button" tabindex="0" onclick="S.tab='sync';render()" onkeydown="if(event.key==='Enter')this.click()"></b><button onclick="loadData()"><svg class="ic"><use href="#i-refresh"/></svg>Muat ulang</button><button id="snd" onclick="setSnd(!S.snd)"></button></div></aside>
 <main><button class="mr" onclick="loadData()"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg>Muat ulang data</button><section class="rail" id="steps" aria-label="Status alur hari ini"></section><div id="view"></div></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="mdl" role="dialog" aria-modal="true" aria-label="Ticket" onclick="if(event.target===this)closeM()"><div id="tk"></div></div>
@@ -236,19 +236,19 @@ setInterval(()=>{if(!document.hidden)syncNow()},8000);addEventListener('online',
 function vSync(){return head('Sinkron Google Sheet','Agar Security dan Checker di perangkat berbeda melihat ticket yang sama. Ticket tersimpan di worksheet Truck_Tickets pada spreadsheet Anda.')+`<div class="g2"><div class="stack"><div class="panel"><h3>Koneksi</h3><p class="lead">Status: <b id="synv">${esc(document.getElementById('syn').textContent)}</b></p>
  <div class="fg"><label class="f w">URL web app (berakhiran /exec)<input id="sy_url" value="${esc(CFG?CFG.url:'')}" autocomplete="off"></label><label class="f w">Kunci<input id="sy_key" value="${esc(CFG?CFG.key:'')}" autocomplete="off"></label></div>
  <div class="bar" style="margin:0"><button class="p" onclick="saveSync()">${ic('check')}Simpan dan tes</button>${CFG?`<button onclick="syncNow().then(render)">${ic('refresh')}Sinkron sekarang</button><button onclick="offSync()">${ic('x')}Putuskan</button>`:''}</div></div>
- <div class="panel"><h3>Cara pasang (sekali saja)</h3><ol style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Buka script.google.com dengan akun yang bisa mengedit spreadsheet ALL OPS, lalu pilih Proyek baru.</li><li>Hapus isi Code.gs, tempel kode di sebelah, dan ganti nilai KUNCI.</li><li>Pilih Deploy, Deployment baru, jenis Aplikasi web. Isi Jalankan sebagai: Saya, dan Siapa yang punya akses: Siapa saja. Klik Deploy dan setujui izin akses.</li><li>Salin URL web app, tempel di form ini bersama KUNCI yang sama, lalu Simpan dan tes.</li></ol></div></div>
+ <div class="panel"><h3>Cara pasang (sekali saja)</h3><ol style="margin:0;padding-left:20px;display:grid;gap:6px"><li>Buka script.google.com dengan akun Google Anda, lalu pilih Proyek baru.</li><li>Hapus isi Code.gs, tempel kode di sebelah, dan ganti nilai KUNCI.</li><li>Pilih Deploy, Deployment baru, jenis Aplikasi web. Isi Jalankan sebagai: Saya, dan Siapa yang punya akses: Siapa saja. Klik Deploy dan setujui izin akses.</li><li>Salin URL web app, tempel di form ini bersama KUNCI yang sama, lalu Simpan dan tes.</li></ol></div></div>
  <div class="panel"><h3>Kode Apps Script</h3><p class="lead">Satu-satunya yang perlu ditempel.</p><textarea id="gs" readonly style="width:100%;height:300px;font:12px/1.4 var(--m);border:1.5px solid var(--ln);border-radius:8px;padding:8px">${esc(document.getElementById('gscode').textContent)}</textarea><div style="margin-top:8px"><button onclick="$('#gs').select();document.execCommand('copy');toast('Kode disalin')">${ic('dl')}Salin kode</button></div></div></div>`}
 window.saveSync=()=>{const url=$('#sy_url').value.trim(),key=$('#sy_key').value.trim();if(!/^https:\/\/script\.google\.com\/.+\/exec/.test(url)){toast('URL harus berakhiran /exec dan diawali https://script.google.com',1);return}
  if(!key||key==='ganti-kunci-ini'){toast('Isi kunci, dan jangan pakai kunci bawaan',1);return}
  CFG={url,key};toast('Menguji koneksi…');api('ping',{}).then(()=>{try{localStorage.setItem('tf_sync',JSON.stringify(CFG))}catch(e){}S.tickets.forEach(t=>{t.u=t.u||t.tCreate;t.d=1});S.pull=0;S.net='wait';toast('Tersambung. Ticket lokal dikirim ke Google Sheet.');syncNow().then(render)}).catch(e=>{CFG=null;try{CFG=JSON.parse(localStorage.getItem('tf_sync')||'null')}catch(_){}toast(e.message==='kunci salah'?'Kunci salah. Samakan dengan KUNCI di Apps Script.':'Gagal terhubung. Cek URL, deployment "Siapa saja", dan koneksi internet.',1)})};
 window.offSync=()=>{CFG=null;S.net='';try{localStorage.removeItem('tf_sync')}catch(e){}updSyn();render()};
 /* Render */
-const TABS=[['admin','Admin','Appointment (langkah 1)','cal',[0]],['security','Security','Buat ticket, Truck Out (2, 5)','shield',[1,4]],['checker','Checker','Start, Finish Loading (3, 4)','scan',[2,3]],['tiket','Semua ticket','Riwayat dan barcode','list',[]],['sync','Sinkron','Ticket bersama via Google Sheet','refresh',[]]];
+const TABS=[['admin','Admin','Appointment (langkah 1)','cal',[0]],['security','Security','Buat ticket, Truck Out (2, 5)','shield',[1,4]],['checker','Checker','Start, Finish Loading (3, 4)','scan',[2,3]],['tiket','Semua ticket','Riwayat dan barcode','list',[]]];
 const plansToday=()=>S.pp.filter(p=>p.id&&p.date===S.date);
 function render(){
  TM=new Map(S.tickets.filter(t=>t.planId).map(t=>[String(t.planId),t]));GM=new Map();S.tr.forEach(r=>{if(r.tgl===S.date&&onGate(r))GM.set(r.np,r)});
  const tp=plansToday(),c=i=>S.tickets.filter(t=>t.st===i&&isoD(new Date(t.tCreate))===S.date).length;
- const cur=TABS.find(t=>t[0]===S.tab)[4];
+ const cur=(TABS.find(t=>t[0]===S.tab)||[0,0,0,0,[]])[4];
  const K=[['--s1','Appointment','Total plan hari ini',tp.length],['--s2','Create Ticket','Waiting Bongkar',c(0)],['--s3','Start Loading','Sedang Bongkar',c(1)],['--s4','Finish Loading','Selesai Bongkar',c(2)],['--s5','Truck Out','Truck Keluar',c(3)]];
  $('#steps').innerHTML=K.map((k,i)=>`<div class="st ${cur.includes(i)?'on':''}" style="--k:var(${k[0]})"><span class="n">${i+1}</span><h3>${k[1]}</h3><span class="q">${k[3]}</span><p>Status: <span>${k[2]}</span></p></div>`).join('');
  $('#nav').innerHTML=TABS.map(t=>`<button class="nv" ${S.tab===t[0]?'aria-current="page"':''} onclick="S.tab='${t[0]}';render()">${ic(t[3])}<span><b>${t[1]}</b><small>${t[2]}</small></span></button>`).join('');
@@ -303,5 +303,5 @@ window.impor=f=>{if(!f)return;f.text().then(x=>{let a;try{a=JSON.parse(x)}catch(
 window.exportCsv=()=>{const h=['id','planId','nopol','klien','akt','doc','status','tCreate','tStart','tFinish','tOut'],f=x=>x?new Date(x).toLocaleString('id-ID'):'';
  const r=[h.join(',')].concat(S.tickets.map(t=>[t.id,t.planId,t.nopol,t.klien,t.akt,t.doc,ST[t.st],f(t.tCreate),f(t.tStart),f(t.tFinish),f(t.tOut)].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')));
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+r.join('\n')],{type:'text/csv'}));a.download='tickets_'+S.date+'.csv';a.click()};
-setSnd(S.snd);render();updSyn();loadData();if(CFG)syncNow();
+if(location.hash==='#sinkron')S.tab='sync';addEventListener('hashchange',()=>{if(location.hash==='#sinkron'){S.tab='sync';render()}});setSnd(S.snd);render();updSyn();loadData();if(CFG)syncNow();
 </script></body></html>
